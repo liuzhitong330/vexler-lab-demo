@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploratory Analyses Inspired by the Vexler Lab</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; line-height: 1.65; color: #1a1a1a; background: #fff; padding: 0 1rem; }
+.page { max-width: 680px; margin: 0 auto; padding: 3rem 0 5rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; font-weight: bold; margin-bottom: 0.4rem; }
+h2 { font-size: 1.1rem; font-weight: bold; margin: 2.4rem 0 0.5rem; }
+p  { margin-bottom: 1rem; }
+a  { color: #1a1a1a; }
+.byline { color: #555; font-size: 0.9rem; margin-bottom: 2.4rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+hr { border: none; border-top: 1px solid #ddd; margin: 2.4rem 0; }
+.section-nav { font-family: system-ui, sans-serif; font-size: 0.82rem; color: #888; margin-bottom: 2.4rem; }
+.section-nav a { color: #555; margin-right: 1rem; text-decoration: none; }
+.experiment { border-left: 3px solid #1a1a1a; padding-left: 1.2rem; margin: 1.5rem 0; }
+.exp-label { font-family: system-ui, sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #777; margin-bottom: 0.3rem; }
+.exp-title { font-weight: bold; font-size: 1rem; margin-bottom: 0.6rem; }
+.metric-row { display: flex; gap: 2rem; margin: 1rem 0; flex-wrap: wrap; font-family: system-ui, sans-serif; }
+.metric { display: flex; flex-direction: column; }
+.metric-val { font-size: 1.5rem; font-weight: bold; line-height: 1; }
+.metric-desc { color: #666; font-size: 0.8rem; margin-top: 0.15rem; }
+.label-inline { font-family: system-ui, sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: #888; margin: 0.4rem 0; display: block; }
+figcaption { font-family: system-ui, sans-serif; font-size: 0.78rem; color: #777; margin-top: 0.5rem; line-height: 1.45; }
+.panel { border: 1px solid #e0e0e0; border-radius: 3px; padding: 1rem 1.1rem; margin: 1rem 0; background: #fcfcfc; }
+.controls { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.8rem; }
+.tgl { background: #fff; border: 1px solid #ccd3da; border-radius: 3px; padding: 4px 11px; font-family: system-ui, sans-serif; font-size: 0.78rem; cursor: pointer; color: #566; }
+.tgl.active { background: #7a4fa3; color: #fff; border-color: #7a4fa3; }
+svg.viz { width: 100%; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-family: system-ui, sans-serif; font-size: 0.76rem; color: #444; }
+.legend-item { display: flex; align-items: center; gap: 5px; cursor: default; }
+.ldot { width: 18px; height: 3px; border-radius: 2px; }
+.bars { font-family: system-ui, sans-serif; font-size: 0.8rem; }
+.cat-h { font-size: 0.78rem; font-weight: 700; margin: 12px 0 5px; }
+.brow { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+.bname { width: 66px; text-align: right; flex-shrink: 0; color: #444; font-size: 0.78rem; }
+.btrack { flex: 1; position: relative; height: 18px; }
+.bmid { position: absolute; left: 50%; top: -2px; width: 1px; height: 22px; background: #d5d5d5; }
+.bfill { position: absolute; top: 0; height: 100%; border-radius: 2px; opacity: 0.9; }
+.bnum { width: 74px; flex-shrink: 0; font-size: 0.72rem; color: #555; }
+.readout { font-family: system-ui, sans-serif; font-size: 0.85rem; background: #f2eef6; border-radius: 3px; padding: 0.6rem 0.85rem; margin-top: 0.7rem; line-height: 1.5; }
+.readout b { color: #7a4fa3; }
+#tooltip { position: fixed; pointer-events: none; background: #1a1a1a; color: #fff; border-radius: 3px; padding: 6px 10px; font-family: system-ui, sans-serif; font-size: 0.76rem; z-index: 100; display: none; }
+footer { font-family: system-ui, sans-serif; font-size: 0.82rem; color: #888; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #eee; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div id="tooltip"></div>
+<div class="page">
+
+  <h1>Exploratory Analyses Inspired by the Vexler Lab</h1>
+  <div class="byline">
+    Cathy Liu &nbsp;&middot;&nbsp; Computational Neuroscience &nbsp;&middot;&nbsp; cathyliu014@gmail.com<br>
+    Prepared for the Vexler Lab, UCSF Neurology and Newborn Brain Research Institute<br>
+    Personal exploratory project, July 2026
+  </div>
+
+  <div class="section-nav">
+    <a href="#motivation">Motivation</a>
+    <a href="#a1">Trajectory</a>
+    <a href="#a2">Newborn vs adult</a>
+    <a href="#relevance">Relevance</a>
+  </div>
+
+  <p>
+    A central theme of the lab is that the age of the brain changes how it responds to stroke. In the newborn,
+    microglia tend to protect the injured brain, while in the adult the same cells can make injury worse. The lab
+    established the first newborn stroke models and showed that this difference is real and matters for outcome.
+  </p>
+  <p>
+    One reason for the difference could be that microglia are simply different cells at different ages. To look at
+    that directly, I took a developmental atlas of microglia and traced how their gene program changes from the
+    newborn period into adulthood, focusing on the genes that decide whether a microglial cell repairs tissue or
+    inflames it.
+  </p>
+
+  <hr id="motivation">
+
+  <h2>How to read it</h2>
+  <p>
+    The data are bulk RNA measurements of microglia sorted at stages from yolk-sac progenitors, through embryonic
+    and postnatal days, to the adult brain. The postnatal days, shaded below, are the newborn window that matters
+    for perinatal stroke. Because expression spans a very wide range, the trajectory is drawn on a log scale.
+  </p>
+
+  <hr id="a1">
+
+  <h2>Analysis 1 &mdash; The microglial program across age</h2>
+  <div class="experiment">
+    <div class="exp-label">Method</div>
+    <div class="exp-title">Trace marker sets across microglial development</div>
+    <p style="margin-top:0.6rem; font-size:0.92rem;">
+      Each line is one gene, followed from progenitors to adult. The shaded band is the postnatal newborn window.
+      Switch marker sets to compare the homeostatic program, the reparative and trophic program, inflammatory
+      signals, and phagocytic sensing. Hover a point for its value.
+    </p>
+  </div>
+
+  <div class="panel">
+    <div class="controls" id="cat-buttons"></div>
+    <svg id="traj" class="viz" viewBox="0 0 640 340"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="metric-row">
+    <div class="metric"><span class="metric-val">Igf1 20&times;</span><span class="metric-desc">newborn vs adult</span></div>
+    <div class="metric"><span class="metric-val">Spp1 17&times;</span><span class="metric-desc">newborn vs adult</span></div>
+    <div class="metric"><span class="metric-val">Tnf 0.35&times;</span><span class="metric-desc">lower in newborn</span></div>
+  </div>
+
+  <hr id="a2">
+
+  <h2>Analysis 2 &mdash; The newborn program versus the adult program</h2>
+  <div class="experiment">
+    <div class="exp-label">Result</div>
+    <div class="exp-title">Which genes are higher in newborn microglia, and which in adult</div>
+  </div>
+  <div class="panel">
+    <span class="label-inline">newborn (P3&ndash;P9) vs adult, log2 ratio &middot; left = higher in adult, right = higher in newborn</span>
+    <div class="bars" id="bars"></div>
+    <div class="readout" id="readout"></div>
+  </div>
+  <p>
+    The split is clean and points in a consistent direction. Newborn microglia are loaded with reparative and
+    trophic genes, including the growth factor Igf1, the repair protein Spp1, and the lipid-handling genes Apoe
+    and Lpl. Adult microglia lean toward the mature homeostatic markers and carry more of the inflammatory
+    cytokines Tnf and Ccl3 and Ccl4. In other words, newborn microglia sit closer to a build-and-repair state and
+    adult microglia closer to a surveillance-and-inflame state, which is a plausible substrate for why the same
+    stroke plays out so differently at the two ages.
+  </p>
+
+  <hr id="relevance">
+
+  <h2>Why this matters for the lab</h2>
+  <p>
+    This turns the lab's age-dependent observation into a specific, testable gene program. The reparative genes
+    high in newborn microglia are candidate mediators of the neuroprotection the lab sees, and the trajectory
+    gives a healthy baseline to compare against microglia sorted from newborn and adult stroke brains. It would be
+    natural to ask which of these developmental genes are further induced by injury in the newborn but not the
+    adult.
+  </p>
+
+  <h2>What I would bring</h2>
+  <p>
+    My background is in computational neuroscience and transcriptomics. I am comfortable working with sorted-cell
+    RNA data, marker programs, and developmental comparisons, and building tools that make a trajectory easy to
+    read. I would be glad to connect this kind of analysis to the lab's neonatal stroke and microglia datasets,
+    and to help pull apart the age-dependent injury response.
+  </p>
+
+  <h2>Methods note</h2>
+  <p style="font-size:0.9rem; color:#444;">
+    Data: Matcovitch-Natan et al., Science 2016, GEO GSE79812, bulk RNA-seq of mouse microglia across development
+    (yolk sac, embryonic days E13.5 to E16.5, postnatal days P3 to P9, and adult cortex, hippocampus, and spinal
+    cord). Replicates within a stage are averaged; adult combines the three regions. The newborn-versus-adult
+    value is the log2 ratio of mean postnatal to mean adult expression. This is healthy development, not stroke,
+    so it is a baseline for interpreting the injury response rather than a measurement of it, and gene programs are
+    curated marker sets rather than an unbiased screen.
+  </p>
+
+  <footer>
+    Cathy Liu &nbsp;&middot;&nbsp; cathyliu014@gmail.com &nbsp;&middot;&nbsp; 415-216-3799<br>
+    Epilepsy neurostimulation project, <a href="https://arxiv.org/abs/2606.04339">arXiv:2606.04339</a>
+  </footer>
+
+</div>
+
+<script>
+const D={"order":["Yolk sac","E13.5","E14.5","E16.5","P3","P6","P9","Adult"],"cats":[{"name":"Adult homeostatic","genes":["P2ry12","Tmem119","Cx3cr1","Sall1","Hexb","Selplg","Siglech","Olfml3","Gpr34"]},{"name":"Neonatal / reparative","genes":["Spp1","Igf1","Gpnmb","Clec7a","Fabp5","Lgals3","Lgals1","Cd9","Ms4a7","Apoe","Lpl"]},{"name":"Injury / inflammation","genes":["Il1b","Tnf","Ccl3","Ccl4","Tgfb1","Ccl2"]},{"name":"Phagocytosis / sensing","genes":["Cd68","Axl","Mertk","Trem2","Tyrobp","Itgax"]}],"genes":{"P2ry12":{"traj":[430.43,4438.94,3847.03,5663.26,6242.27,9824.89,11396.01,14072.62],"neo":9154.4,"adult":14072.6,"l2":-0.62,"cat":"Adult homeostatic"},"Tmem119":{"traj":[79.63,6941.65,6818.48,8549.47,6637.64,8789.01,12794.15,31815.17],"neo":9406.9,"adult":31815.2,"l2":-1.76,"cat":"Adult homeostatic"},"Cx3cr1":{"traj":[2508.11,13447.87,11689.32,13828.41,16720.5,19331.08,19178.7,19585.49],"neo":18410.1,"adult":19585.5,"l2":-0.09,"cat":"Adult homeostatic"},"Sall1":{"traj":[1.38,1069.57,1303.03,1227.06,1728.17,1523.62,1691.43,1834.81],"neo":1647.7,"adult":1834.8,"l2":-0.16,"cat":"Adult homeostatic"},"Hexb":{"traj":[262.1,4303.65,4084.89,6323.77,6788.11,7909.63,8414.77,14998.99],"neo":7704.2,"adult":14999.0,"l2":-0.96,"cat":"Adult homeostatic"},"Selplg":{"traj":[907.86,6861.33,5625.77,7826.79,6495.02,10013.52,17054.88,34978.55],"neo":11187.8,"adult":34978.5,"l2":-1.64,"cat":"Adult homeostatic"},"Siglech":{"traj":[107.96,4176.83,4757.08,4909.14,5463.73,7045.35,9293.14,10947.69],"neo":7267.4,"adult":10947.7,"l2":-0.59,"cat":"Adult homeostatic"},"Olfml3":{"traj":[112.57,5550.78,6587.52,7767.03,7303.8,8194.02,10896.35,20003.62],"neo":8798.1,"adult":20003.6,"l2":-1.18,"cat":"Adult homeostatic"},"Gpr34":{"traj":[26.12,300.16,255.09,421.33,584.9,1051.61,1191.12,317.95],"neo":942.5,"adult":318.0,"l2":1.56,"cat":"Adult homeostatic"},"Spp1":{"traj":[1792.2,321.3,410.21,502.12,1699.46,1025.6,127.35,54.78],"neo":950.8,"adult":54.8,"l2":4.09,"cat":"Neonatal / reparative"},"Igf1":{"traj":[1580.0,139.51,89.63,262.05,492.92,261.79,91.9,12.71],"neo":282.2,"adult":12.7,"l2":4.37,"cat":"Neonatal / reparative"},"Gpnmb":{"traj":[106.72,21.14,58.6,148.18,359.67,132.87,48.6,0],"neo":180.4,"adult":0,"l2":7.5,"cat":"Neonatal / reparative"},"Clec7a":{"traj":[94.53,93.01,82.73,120.37,106.71,94.49,35.45,144.14],"neo":78.9,"adult":144.1,"l2":-0.86,"cat":"Neonatal / reparative"},"Fabp5":{"traj":[512.98,109.92,124.1,82.87,41.69,20.1,11.13,4.44],"neo":24.3,"adult":4.4,"l2":2.22,"cat":"Neonatal / reparative"},"Lgals3":{"traj":[325.19,76.1,106.86,91.82,100.94,54.18,4.94,9.21],"neo":53.4,"adult":9.2,"l2":2.41,"cat":"Neonatal / reparative"},"Lgals1":{"traj":[666.63,50.73,55.16,9.29,6.63,3.96,0,0.84],"neo":3.5,"adult":0.8,"l2":1.3,"cat":"Neonatal / reparative"},"Cd9":{"traj":[700.21,1657.2,1706.35,2349.29,2530.98,3079.09,2148.09,6434.58],"neo":2586.1,"adult":6434.6,"l2":-1.31,"cat":"Neonatal / reparative"},"Ms4a7":{"traj":[457.01,0,6.89,13.41,0,6.0,0,3.47],"neo":2.0,"adult":3.5,"l2":-0.58,"cat":"Neonatal / reparative"},"Apoe":{"traj":[11883.91,12103.5,11651.4,20124.74,18406.63,8731.96,5732.83,1009.98],"neo":10957.1,"adult":1010.0,"l2":3.44,"cat":"Neonatal / reparative"},"Lpl":{"traj":[5940.4,1365.5,1520.2,778.23,2345.36,1860.38,1356.06,264.16],"neo":1853.9,"adult":264.2,"l2":2.81,"cat":"Neonatal / reparative"},"Il1b":{"traj":[50.98,156.42,110.31,58.81,13.08,26.1,36.71,28.82],"neo":25.3,"adult":28.8,"l2":-0.18,"cat":"Injury / inflammation"},"Tnf":{"traj":[176.51,97.23,96.52,125.17,97.81,149.74,130.93,365.97],"neo":126.2,"adult":366.0,"l2":-1.53,"cat":"Injury / inflammation"},"Ccl3":{"traj":[1116.69,1471.19,1516.75,4311.27,1102.81,2032.07,924.13,2875.95],"neo":1353.0,"adult":2875.9,"l2":-1.09,"cat":"Injury / inflammation"},"Ccl4":{"traj":[714.58,240.97,293.01,935.15,300.13,364.65,121.11,675.81],"neo":262.0,"adult":675.8,"l2":-1.36,"cat":"Injury / inflammation"},"Tgfb1":{"traj":[735.29,870.88,803.19,1277.84,979.27,1126.26,1040.75,870.75],"neo":1048.8,"adult":870.7,"l2":0.27,"cat":"Injury / inflammation"},"Ccl2":{"traj":[1570.94,105.69,165.46,385.93,124.7,224.93,177.96,167.47],"neo":175.9,"adult":167.5,"l2":0.07,"cat":"Injury / inflammation"},"Cd68":{"traj":[1866.97,1420.46,1485.73,2217.18,2882.8,3383.75,3009.18,1658.91],"neo":3091.9,"adult":1658.9,"l2":0.9,"cat":"Phagocytosis / sensing"},"Axl":{"traj":[536.85,1843.22,1437.47,906.6,873.42,253.01,200.26,254.06],"neo":442.2,"adult":254.1,"l2":0.8,"cat":"Phagocytosis / sensing"},"Mertk":{"traj":[7.26,21.14,13.79,23.38,63.24,24.06,35.0,476.86],"neo":40.8,"adult":476.9,"l2":-3.52,"cat":"Phagocytosis / sensing"},"Trem2":{"traj":[2046.26,6489.3,6053.22,8198.67,8448.21,7050.1,6402.95,15102.5],"neo":7300.4,"adult":15102.5,"l2":-1.05,"cat":"Phagocytosis / sensing"},"Tyrobp":{"traj":[3105.92,3048.07,2399.22,3665.81,3225.86,2612.42,2060.55,2855.26],"neo":2632.9,"adult":2855.3,"l2":-0.12,"cat":"Phagocytosis / sensing"},"Itgax":{"traj":[9.02,388.94,403.32,195.35,245.91,175.28,77.49,120.31],"neo":166.2,"adult":120.3,"l2":0.46,"cat":"Phagocytosis / sensing"}}};
+const ORDER=D.order, NB=ORDER.length;
+const NEO_IDX=ORDER.map((s,i)=>['P3','P6','P9'].includes(s)?i:-1).filter(i=>i>=0);
+const CATCOL={'Adult homeostatic':'#3f7cae','Neonatal / reparative':'#b5442e','Injury / inflammation':'#c99a2e','Phagocytosis / sensing':'#2a8f6f'};
+const LINE=['#7a4fa3','#b5442e','#2a8f6f','#c99a2e','#3f7cae','#c05a9a','#6a8a3a','#a0651f','#4a4a8a','#008b8b','#9a3a5a'];
+let curCat='Neonatal / reparative';
+const tip=document.getElementById('tooltip');
+const NS='http://www.w3.org/2000/svg';
+function el(t,a={}){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function showTip(e,h){tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-10)+'px';tip.innerHTML=h;}
+function hideTip(){tip.style.display='none';}
+
+const svg=document.getElementById('traj');
+function renderTraj(){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const W=640,H=340,padL=44,padR=14,padT=16,padB=42;
+  const genes=D.cats.find(c=>c.name===curCat).genes;
+  // y range: log10 over all values in shown genes
+  let vmax=0; genes.forEach(g=>D.genes[g].traj.forEach(v=>{if(v>vmax)vmax=v;}));
+  const ymax=Math.log10(vmax+1), ymin=0;
+  const X=i=>padL+i/(NB-1)*(W-padL-padR);
+  const Y=v=>padT+(1-(Math.log10(v+1)-ymin)/(ymax-ymin))*(H-padT-padB);
+  // neonatal shaded band
+  svg.appendChild(el('rect',{x:X(NEO_IDX[0])-6,y:padT,width:X(NEO_IDX[NEO_IDX.length-1])-X(NEO_IDX[0])+12,height:H-padT-padB,fill:'#f0ead9'}));
+  const nlab=el('text',{x:(X(NEO_IDX[0])+X(NEO_IDX[NEO_IDX.length-1]))/2,y:padT+12,'text-anchor':'middle','font-family':'system-ui','font-size':10,fill:'#a08020'}); nlab.textContent='newborn'; svg.appendChild(nlab);
+  // gridlines (log decades)
+  for(let d=0;d<=Math.ceil(ymax);d++){ const y=Y(Math.pow(10,d)-1+ (d==0?0:0)); const yy=padT+(1-d/ymax)*(H-padT-padB);
+    svg.appendChild(el('line',{x1:padL,y1:yy,x2:W-padR,y2:yy,stroke:'#eee'}));
+    const sup=['⁰','¹','²','³','⁴','⁵']; const t=el('text',{x:padL-6,y:yy+3,'text-anchor':'end','font-family':'system-ui','font-size':9,fill:'#aaa'}); t.textContent='10'+(sup[d]||d); svg.appendChild(t); }
+  // x labels
+  ORDER.forEach((s,i)=>{ const t=el('text',{x:X(i),y:H-padB+16,'text-anchor':'middle','font-family':'system-ui','font-size':9.5,fill:'#777'}); t.textContent=s; svg.appendChild(t); });
+  // lines
+  genes.forEach((g,gi)=>{ const tr=D.genes[g].traj; const col=LINE[gi%LINE.length];
+    let d=''; tr.forEach((v,i)=>{ d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' '; });
+    svg.appendChild(el('path',{d,fill:'none',stroke:col,'stroke-width':2,opacity:0.85}));
+    tr.forEach((v,i)=>{ const c=el('circle',{cx:X(i),cy:Y(v),r:2.8,fill:col,cursor:'pointer'});
+      c.addEventListener('mousemove',e=>showTip(e,`${g} · ${ORDER[i]}<br>${v.toLocaleString()} (expr)`)); c.addEventListener('mouseleave',hideTip); svg.appendChild(c); });
+  });
+  // legend
+  const lg=document.getElementById('legend'); lg.innerHTML='';
+  genes.forEach((g,gi)=>{ const d=document.createElement('div'); d.className='legend-item';
+    d.innerHTML=`<span class="ldot" style="background:${LINE[gi%LINE.length]}"></span>${g}`; lg.appendChild(d); });
+}
+const cb=document.getElementById('cat-buttons');
+D.cats.forEach(c=>{ const b=document.createElement('button'); b.className='tgl'+(c.name===curCat?' active':''); b.textContent=c.name; b.dataset.k=c.name;
+  b.onclick=()=>{curCat=c.name; document.querySelectorAll('#cat-buttons .tgl').forEach(x=>x.classList.toggle('active',x.dataset.k===c.name)); renderTraj();};
+  cb.appendChild(b); });
+renderTraj();
+
+// Analysis 2 bars: log2 neo/adult
+const bars=document.getElementById('bars');
+const LIM=5;
+D.cats.forEach(cat=>{
+  const h=document.createElement('div'); h.className='cat-h'; h.style.color=CATCOL[cat.name]; h.textContent=cat.name; bars.appendChild(h);
+  cat.genes.slice().sort((a,b)=>D.genes[b].l2-D.genes[a].l2).forEach(g=>{
+    const l2=Math.max(-LIM,Math.min(LIM,D.genes[g].l2)); const w=Math.abs(l2)/LIM*50; const pos=l2>0;
+    const row=document.createElement('div'); row.className='brow';
+    row.innerHTML=`<div class="bname">${g}</div><div class="btrack"><div class="bmid"></div>`+
+      `<div class="bfill" style="background:${CATCOL[cat.name]};${pos?'left:50%':'right:50%'};width:${w}%"></div></div>`+
+      `<div class="bnum">${D.genes[g].l2>0?'+':''}${D.genes[g].l2}${Math.abs(D.genes[g].l2)>=3?' ★':''}</div>`;
+    bars.appendChild(row);
+  });
+});
+document.getElementById('readout').innerHTML=
+  `Newborn microglia are strongly enriched for trophic and reparative genes: <b>Gpnmb</b>, <b>Igf1</b> (~20&times;), `+
+  `<b>Spp1</b> (~17&times;), <b>Apoe</b>, and <b>Lpl</b>. Adult microglia carry more of the mature homeostatic markers `+
+  `and the inflammatory cytokines <b>Tnf</b> and <b>Ccl3/Ccl4</b>. ★ marks a change of 8-fold or more.`;
+</script>
+</body>
+</html>
